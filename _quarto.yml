@@ -2,6 +2,8 @@ project:
   type: book
   output-dir: docs
 
+# quarto-required: "^2"
+
 number-sections: true
 # top-level-division: part
 toc-depth: 3
@@ -45,7 +47,7 @@ format:
   #   page-layout: article
  
 book:
-  title: "Regression 26 Spring"
+  title: "Regression 27 Spring"
   author: "Xinli Xiao"
   date: last-modified
   chapters: 
