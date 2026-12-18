@@ -1,0 +1,354 @@
+
+
+## Example: Boston Housing part 2
+
+We continue to look at the Boston Housing price dataset.
+
+```{r}
+library(MASS)
+data(Boston)
+```
+
+Recall that 
+
+
+| Variable  | Description                                                                 | Type                    |
+|-----------|-----------------------------------------------------------------------------|-------------------------|
+| `crim`    | Per capita crime rate by town                                                | Numerical, continuous   |
+| `zn`      | Proportion of residential land zoned for lots over 25,000 sq.ft.            | Numerical, continuous   |
+| `indus`   | Proportion of non-retail business acres per town                             | Numerical, continuous   |
+| `chas`    | Charles River dummy variable (1 if tract bounds river; 0 otherwise)          | Categorical, nominal   |
+| `nox`     | Nitrogen oxides concentration (parts per 10 million)                        | Numerical, continuous   |
+| `rm`      | Average number of rooms per dwelling                                         | Numerical, continuous   |
+| `age`     | Proportion of owner-occupied units built prior to 1940                       | Numerical, continuous   |
+| `dis`     | Weighted mean distance to five Boston employment centers                     | Numerical, continuous   |
+| `rad`     | Index of accessibility to radial highways (larger = better accessibility)   | Categorical, ordinal   |
+| `tax`     | Full-value property-tax rate per \$10,000                                    | Numerical, continuous   |
+| `ptratio` | Pupil–teacher ratio by town                                                  | Numerical, continuous   |
+| `black`   | $1000(B_k - 0.63)^2$, where $B_k$ is the proportion of Black residents   | Numerical, continuous   |
+| `lstat`   | Percentage of lower-status population                                       | Numerical, continuous   |
+| `medv`    | Median value of owner-occupied homes (in \$1,000s)                          | Numerical, continuous   |
+
+
+We need to change `chas` and `rad` to be factors.
+
+```{r}
+Boston$chas <- factor(Boston$chas)
+Boston$rad <- factor(Boston$rad)
+```
+
+```{r}
+#| echo: false
+source("../../anova_alt.R")
+```
+
+## With all predictors
+
+We start from the full model with all predictors.
+
+```{r}
+fit.full <- lm(medv ~ ., data=Boston)
+anova_alt(fit.full)
+```
+
+All variables as a group are significant.
+
+Now we consider building a model with part of the predictors. We have 13 independent variables to choose. Should all the predictors be included in the model? Or use only a couple of them? Which ones should be in the model? We will decide by using variable selection procedures, which is discussed in the next unit. 
+
+By using variable selection procedures, we could identify the most important predictors. For now, let's say, we are going to fit models with 5 predictors chosen: `lstat`, `rm`, `dis`, `ptratio`, `chas`.
+
+
+```{r}
+Boston_5_pred <- Boston[, c("lstat", "rm", "dis", "ptratio","chas", "medv")]
+```
+
+<!-- With `attach`, we could directly use variables `lstat`, `rm`, etc. without mentioning the dataset. Let us focus on these variables. -->
+
+
+
+First, we model `medv` ($y$) as a function of the lower status of the population `lstat` ($x_1$), average number of rooms `rm` ($x_2$), distance to Boston employment centres `dis` ($x_3$), pupil-teacher ratio `ptratio` ($x_4$), and if tract bounds river `chas` ($x_5$). 
+
+```{r}
+fit0 <- lm(medv ~ lstat + rm + dis + ptratio + chas, data = Boston_5_pred)
+summary(fit0)
+```
+
+```{r}
+anova_alt(fit0)
+```
+
+Since the p-value from the ANOVA table is small, these 5 variables as a group are significantly related to `medv`.
+
+
+
+## Is `chas` significant in the above model?
+
+To answer this question, we simply look at the summary table of `fit0`. From the table all 5 variables are significant. We would like to discuss `chas` in details since it is qualitative.
+
+
+```{r}
+coef(summary(fit0))['chas1', ]
+```
+
+From the output above, we could find on average, when controlling all other variables, the expected value of the median value of a house is $2922.5 higher for the houses tract bounds river than those not.
+
+We could also perfer a hypothesis test as follows:
+
+- $H_0:$ `chas` is not a significant predictor in the 5 variable model.
+- $H_a:$ `chas` is a significant predictor in the 5 variable model.
+
+Since p-value = 0.001403636 $<\alpha=$ 0.05, the null hypothesis is rejected. We conclude that `chas` is a significant predictor in the 5 variable model. 
+
+<!-- However, on the other hand, the coefficient of determination $r^2=0.03$, which is quite small value. In other word, in addition to `chas`, we need more predictors in the model. -->
+
+
+<details>
+<summary><strong>Click to expand if you are interested in testing `chas` individually.</strong></summary>
+
+We fit the regression model with `medv` as the $y$ and `chas` as the independent variable $x_5$. Note that, `chas` is a dummy variable with 2 options. Therefore not tract bounds river (`chas=0`) is chosen as the base level. 
+
+```{r}
+fit_chas<-lm(medv ~ chas, data = Boston_5_pred)
+summary(fit_chas)
+```
+
+```{r}
+anova_alt(fit_chas)
+```
+
+From the output above, we could find on average, the expected value of the median value of a house is $6346 higher for the houses tract bounds river than those not.
+
+We could also perfer a hypothesis test as follows:
+
+- $H_0:$ `chas` is not a significant predictor.
+- $H_a:$ `chas` is a significant predictor.
+
+Since p-value = 0.0000739 $<\alpha=$ 0.05, the null hypothesis is rejected. We conclude `chas` is a significant predictor. However, on the other hand, the coefficient of determination $r^2=0.03$, which is quite small value. In other word, in addition to `chas`, we need more predictors in the model.
+</details>
+
+
+
+## The relationship between `lstat` and `medv`
+
+In SLR, we fitted straight-line model to relate `medv` ($y$) and `lstat` ($x_1$). 
+
+```{r}
+plot(Boston$lstat, Boston$medv)
+```
+
+```{r}
+fit_lstat <- lm(medv ~ lstat, data = Boston_5_pred)
+```
+
+The scatterplot shows curvilinear relationship, which suggests a curivilinear model might be a better fit. We will fit the curvilinear model $y=\beta_0+\beta_1 x_1+\beta_2 x_1^2+\varepsilon$. 
+
+```{r}
+fit_quad <- lm(medv ~ lstat + I(lstat^2), data = Boston_5_pred)
+summary(fit_quad)
+```
+
+```{r}
+anova_alt(fit_quad)
+```
+
+First, we test the overall significance of this curvilinear model.
+
+- $H_0: \beta_1=\beta_2=0$
+- $H_a:$ At least one of the $\beta$'s $\neq 0$
+
+Since the p-value is almost 0, which is less than $\alpha=0.05$, we reject $H_0$ and conclude the curvilinear model is adequate. 
+
+In order to identify whether the curvilinear term `lstat`$^2$ should be kept in the model, we could run the $t$-test, or partial $F$-test. Since there is only one additional factor (i.e. `lstat`$^2$) is considered here, these two tests are equivalent.
+
+```{r}
+anova(fit_lstat, fit_quad)
+```
+
+$H_0: y=\beta_0+\beta_1 x$ (Reduced Model)
+
+$H_a:y=\beta_0+\beta_1 x +\beta_2 x^2$ (Complete Model)
+
+Since the $p$-value =7.63e-28 $<\alpha$, we reject $H_0$ and conclude the complete model is preferred. Therefore, `medv` and `lstat` are related in a curvilinear way, with upward curvature (as $\beta_2>0$). 
+
+
+::: {.callout-caution}
+This analysis serves only as a preliminary check. Any candidate quadratic or interaction term should be assessed again in the full multiple regression model, since its significance may change after adjusting for the other predictors. The same applies to the next two sections.
+:::
+
+
+## Interaction between `rm` and `dis`
+
+An analyst hypothesizes that the effect of distance to Boston employment centres on house price will be greater when there are more room numbers. To test this hypothesis, we will need to run an interaction model for $E(y)$ as a function of `rm` ($x_2$), `dis`($x_3$), and `rm:dis` ($x_2x_3$).
+
+```{r}
+fit_interaction <- lm(medv ~ rm * dis, data = Boston_5_pred)
+summary(fit_interaction)
+```
+
+```{r}
+anova_alt(fit_interaction)
+```
+
+
+- $H_0$: There is no significant interaction between `rm` and `dis`.
+- $H_a:$ There is a significant interaction between `rm` and `dis`.
+
+From the p-value = 0.0000042 $<\alpha=.05$ for `rm:dis` in the summary table, we conclude there is a significant interaction between `rm` and `dis`. This suggests that distance from Boston employment centres and number of rooms interact positively in their association with median house price.
+
+
+
+## Interaction between `chas` and `dis`
+
+As an additional illustration, we may also examine whether the effect of distance to Boston employment centres depends on whether the tract bounds the Charles River. Compared with the earlier cases of `lstat^2` and `rm:dis`, this interaction is more exploratory and is included mainly to demonstrate how an additional interaction term can be tested.
+
+To investigate this, we fit a model with `chas`, `dis`, and their interaction `chas:dis`.
+
+```{r}
+fit_interaction2 <- lm(medv ~ chas * dis, data = Boston_5_pred)
+summary(fit_interaction2)
+```
+
+```{r}
+anova_alt(fit_interaction2)
+```
+
+
+- $H_0$: There is no significant interaction between `chas` and `dis`.
+- $H_a:$ There is a significant interaction between `chas` and `dis`.
+
+From the p-value = 0.8021 $>\alpha=.05$ for `chas:dis` in the summary table, we fail to find sufficient evidence of a significant interaction between `chas` and `dis`. This suggests that the interaction is not strongly supported at the preliminary stage.
+
+
+::: {.callout-note}
+This smaller-model test is part of a preliminary screening step. Its purpose is to identify candidate higher-order/interaction terms before constructing the fuller multiple regression model. If a term is not significant and lacks strong theoretical motivation, it may be dropped at this stage. However, a term that is of substantive interest may still be carried forward and reassessed in the full model, since its significance can change after adjusting for other predictors.
+
+In this example, we retain `chas:dis` temporarily for illustration and make the final decision later in the fuller model.
+:::
+
+## Put things together
+Based on the preliminary analyses above, the quadratic term `I(lstat^2)` and the interaction term `rm:dis` appear to be promising candidates for the final model. We also include `chas:dis` temporarily as an exploratory interaction so that its contribution can be reassessed in the fuller multiple regression setting.
+
+Starting from the 5-predictor main-effects model, we next fit a larger model that includes the candidate quadratic and interaction terms under consideration. Here, `medv` ($y$) is modeled using `lstat` ($x_1$), `rm` ($x_2$), `dis` ($x_3$), `ptratio` ($x_4$), and `chas` ($x_5$). 
+$$
+y=\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_1^2+\beta_7x_2x_3+\beta_8x_3x_5+\varepsilon.
+$$
+
+
+```{r}
+fit0 <- lm(medv ~ lstat + rm + dis + ptratio + chas, data = Boston_5_pred)
+fit_final0 <- lm(medv ~ lstat + rm + dis + ptratio + chas + I(lstat^2) + rm:dis + chas:dis, data = Boston_5_pred)
+
+summary(fit_final0)
+```
+
+```{r}
+anova_alt(fit_final0)
+```
+
+From the summary table, the interaction term `chas:dis` is not significant. This agrees with the earlier preliminary analysis. To formally assess whether this interaction should remain in the model, we compare the full model with a reduced model that excludes `chas:dis`.
+
+```{r}
+fit_chasdis <- lm(medv ~ lstat + rm + dis + ptratio + chas + I(lstat^2) + rm:dis, data = Boston_5_pred)
+anova(fit_chasdis, fit_final0)
+```
+
+Since the p-value is not significant, we do not find sufficient evidence that `chas:dis` improves the model, so we remove it. Then the updated full model is
+$$
+y=\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_1^2+\beta_7x_2x_3+\varepsilon.
+$$
+
+```{r}
+fit_final1 <- lm(medv ~ lstat + rm + dis + ptratio + chas + I(lstat^2) + rm:dis, data = Boston_5_pred)
+```
+
+Next, we assess whether the quadratic term `I(lstat^2)` should remain in the model by comparing the reduced model without `I(lstat^2)` to the model that includes it.
+
+
+```{r}
+fit_nolstat2 <- lm(medv ~ lstat + rm + dis + ptratio + chas + rm:dis, data = Boston_5_pred)
+anova(fit_nolstat2, fit_final1)
+```
+Since the p-value is small, the quadratic term `I(lstat^2)` is significant and should be retained.
+
+We then assess the interaction term `rm:dis` in the same way.
+
+```{r}
+fit_normdis <- lm(medv ~ lstat + rm + dis + ptratio + chas + I(lstat^2), data = Boston_5_pred)
+anova(fit_normdis, fit_final1)
+```
+Since the p-value is small, the interaction term `rm:dis` is significant and should also be retained.
+
+Therefore, the final model is
+$$
+y=\beta_0+\beta_1x_1+\beta_2x_2+\beta_3x_3+\beta_4x_4+\beta_5x_5+\beta_6x_1^2+\beta_7x_2x_3+\varepsilon.
+$$
+```{r}
+fit_final1 <- lm(medv ~ lstat + rm + dis + ptratio + chas + I(lstat^2) + rm:dis, data = Boston_5_pred)
+summary(fit_final1)
+```
+In the final model, all retained terms are significant. The adjusted $R^2$ is 0.7519, indicating that this model explains a substantial proportion of the variability in `medv` among the models considered here.
+
+
+
+
+## Utilizing ANOVA tables
+In this example, ANOVA tables can be used in several different ways during the model-building process. The choice of Type I, Type II, or Type III ANOVA depends on the question being asked.
+
+### Type I ANOVA
+Type I ANOVA is the default ANOVA table produced by `anova(lm(...))`. It tests terms sequentially in the order they appear in the model. In this example, Type I ANOVA is more naturally used during the model-building phase, since it evaluates terms sequentially in the order they are added to the model. This makes it useful for illustrating how much additional variation is explained as new terms are introduced. However, because Type I ANOVA depends on the order of the terms, it is not the best choice for making the final decision about which terms should remain in the model.
+
+
+
+### Type II ANOVA
+Type II ANOVA tests each term after adjusting for the other relevant lower-order terms. It is often a good choice when the model follows the hierarchy principle.
+
+```{r}
+library(car)
+Anova(fit_final1, type = 2)
+```
+
+In this example, Type II ANOVA is mainly useful after we have selected the final model. It gives one table that summarizes whether each retained term still makes a contribution to the model.
+
+Note that `summary(fit_final1)` gives individual coefficient $t$-tests, while the Type II ANOVA table gives term-wise $F$-tests. In our final model, each retained term has one degree of freedom, so these two summaries lead to essentially the same conclusions.
+
+Therefore, for this example, the Type II ANOVA table can be used as a convenient alternative summary of term significance in the final selected model.
+
+
+
+
+
+
+### Type III ANOVA
+Type III ANOVA tests each term after adjusting for all other terms in the full model.
+
+```{r}
+library(car)
+Anova(fit_final0, type = 3)
+```
+
+
+In this example, Type III ANOVA is mainly useful for the larger model `fit_final0`, where several candidate higher-order and interaction terms are included at the same time. It provides a quick way to check whether higher-order terms such as `chas:dis`, `I(lstat^2)`, and `rm:dis` remain significant after adjusting for all other terms in that model.
+
+However, Type III ANOVA is not used here as the sole basis for removing terms. To formally decide whether a candidate term should be removed, we still use the corresponding nested model comparison. In addition, Type III ANOVA is less helpful for interpreting lower-order terms, since once higher-order terms are included, the corresponding main effects become harder to interpret.
+
+Therefore, in this example, Type III ANOVA is best viewed as a reference table for the larger candidate model, while the nested model comparisons remain more directly tied to our model-building process.
+
+
+
+
+
+## Residual analysis
+
+Finally we briefly examine the residuals of the final model using a residual plot. 
+
+```{r}
+#| label: fig-residual-mlr
+#| fig-cap: "Residual plot for the MLR model"
+plot(fitted(fit_final1), resid(fit_final1))
+abline(h = 0, col = "red")
+```
+
+
+Compared with the residual plot @fig-residual-slr from the simple linear regression model, this one shows less obvious structure. This suggests that the final multiple regression model gives a better fit, although the assumptions are still not perfect.
+
+We will formally talk about residual analysis and variable selection in the next unit.
