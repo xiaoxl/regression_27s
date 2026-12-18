@@ -133,9 +133,9 @@ If $\mu$ corresponds to a value under which $H_0$ is true, then $\power(\mu)=\al
 
 | Truth       | Decision   | Probability |
 | ----------- | ---------- | --------- |
-| $H_0$ true  | reject     | $ \alpha$       |
-| $H_0$ true  | not reject | $ 1-\alpha$  |
-| $H_0$ false | reject     | $ \power(\mu)$  |
+| $H_0$ true  | reject     | $\alpha$       |
+| $H_0$ true  | not reject | $1-\alpha$  |
+| $H_0$ false | reject     | $\power(\mu)$  |
 | $H_0$ false | not reject | $\beta(\mu)=1-\power(\mu)$      |
 
 

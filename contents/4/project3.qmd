@@ -112,7 +112,7 @@ par(mfrow = c(1, 1))
 
 Here are some important info we get. 
 
-- $R_{adj}^2\approx`r summary(fit_full)$adj.r.squared`$ and $R^2\approx`r summary(fit_full)$r.squared`$. 
+- $R_{adj}^2\approx$`r summary(fit_full)$adj.r.squared` and $R^2\approx$`r summary(fit_full)$r.squared`. 
 - The overall F-test has a very small p-value, indicating that at least one predictor is associated with the response variable.
 - `indus`, `age` and some of the `rad` levels are not signicant.
 

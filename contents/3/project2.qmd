@@ -116,12 +116,12 @@ summary(fit_chas)
 anova_alt(fit_chas)
 ```
 
-From the output above, we could find on average, the expected value of the median value of a house is $6346 higher for the houses tract bounds river than those not.
+From the output above, we could find on average, the expected value of the median value of a house is \$6346 higher for the houses tract bounds river than those not.
 
 We could also perfer a hypothesis test as follows:
 
-- $H_0:$ `chas` is not a significant predictor.
-- $H_a:$ `chas` is a significant predictor.
+- $H_0$: `chas` is not a significant predictor.
+- $H_a$: `chas` is a significant predictor.
 
 Since p-value = 0.0000739 $<\alpha=$ 0.05, the null hypothesis is rejected. We conclude `chas` is a significant predictor. However, on the other hand, the coefficient of determination $r^2=0.03$, which is quite small value. In other word, in addition to `chas`, we need more predictors in the model.
 </details>
