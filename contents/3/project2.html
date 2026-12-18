@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
 
 
-<title>11&nbsp; Example: Boston Housing part 2 – Regression 26 Spring</title>
+<title>11&nbsp; Example: Boston Housing part 2 – Regression 27 Spring</title>
 <style>
 /* Default styles provided by pandoc.
 ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
@@ -336,7 +336,7 @@ window.Quarto = {
   <nav id="quarto-sidebar" class="sidebar collapse collapse-horizontal quarto-sidebar-collapse-item sidebar-navigation docked overflow-auto" aria-label="Site">
     <div class="pt-lg-2 mt-2 text-left sidebar-header">
     <div class="sidebar-title mb-0 py-0">
-      <a href="../../">Regression 26 Spring</a> 
+      <a href="../../">Regression 27 Spring</a> 
         <div class="sidebar-tools-main">
   <button type="button" role="switch" aria-checked="false" class="quarto-color-scheme-toggle quarto-navigation-tool  px-1" onclick="window.quartoToggleColorScheme(); return false;" title="Toggle dark mode" aria-label="Toggle dark mode"><i class="bi"></i></button>
   <a href="" class="quarto-reader-toggle quarto-navigation-tool px-1" onclick="window.quartoToggleReader(); return false;" title="Toggle reader mode">
@@ -773,8 +773,8 @@ Total  505 42716                          </code></pre>
 <p>From the output above, we could find on average, the expected value of the median value of a house is $6346 higher for the houses tract bounds river than those not.</p>
 <p>We could also perfer a hypothesis test as follows:</p>
 <ul>
-<li><span class="math inline">\(H_0:\)</span> <code>chas</code> is not a significant predictor.</li>
-<li><span class="math inline">\(H_a:\)</span> <code>chas</code> is a significant predictor.</li>
+<li><span class="math inline">\(H_0\)</span>: <code>chas</code> is not a significant predictor.</li>
+<li><span class="math inline">\(H_a\)</span>: <code>chas</code> is a significant predictor.</li>
 </ul>
 Since p-value = 0.0000739 <span class="math inline">\(&lt;\alpha=\)</span> 0.05, the null hypothesis is rejected. We conclude <code>chas</code> is a significant predictor. However, on the other hand, the coefficient of determination <span class="math inline">\(r^2=0.03\)</span>, which is quite small value. In other word, in addition to <code>chas</code>, we need more predictors in the model.
 </details>
